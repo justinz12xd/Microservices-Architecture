@@ -1,0 +1,125 @@
+version: '3.8'
+
+services:
+  # API Gateway
+  api-gateway:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      - JWT_SECRET=your_super_secret_jwt_key_here_change_in_production
+      - AUTH_SERVICE_URL=http://auth-service:3001
+      - TASKS_SERVICE_URL=http://tasks-service:3002
+      - PROJECTS_SERVICE_URL=http://projects-service:3003
+      - NOTIFICATIONS_SERVICE_URL=http://notifications-service:3004
+    depends_on:
+      - auth-service
+      - tasks-service
+      - projects-service
+      - notifications-service
+    networks:
+      - microservices-network
+    restart: unless-stopped
+
+  # Auth Service
+  auth-service:
+    build:
+      context: ./auth-service
+      dockerfile: Dockerfile
+    expose:
+      - "3001"
+    environment:
+      - PORT=3001
+      - MONGO_URI=mongodb://auth-mongo:27017/auth_db
+      - JWT_SECRET=your_super_secret_jwt_key_here_change_in_production
+      - JWT_EXPIRES_IN=7d
+    depends_on:
+      - auth-mongo
+    networks:
+      - microservices-network
+    restart: unless-stopped
+
+  # Auth MongoDB
+  auth-mongo:
+    image: mongo:7
+    volumes:
+      - auth-mongo-data:/data/db
+    networks:
+      - microservices-network
+    restart: unless-stopped
+
+  # Tasks Service
+  tasks-service:
+    build:
+      context: ./tasks-service
+      dockerfile: Dockerfile
+    expose:
+      - "3002"
+    environment:
+      - PORT=3002
+      - MONGO_URI=mongodb://tasks-mongo:27017/tasks_db
+    depends_on:
+      - tasks-mongo
+    networks:
+      - microservices-network
+    restart: unless-stopped
+
+  # Tasks MongoDB
+  tasks-mongo:
+    image: mongo:7
+    volumes:
+      - tasks-mongo-data:/data/db
+    networks:
+      - microservices-network
+    restart: unless-stopped
+
+  # Projects Service
+  projects-service:
+    build:
+      context: ./projects-service
+      dockerfile: Dockerfile
+    expose:
+      - "3003"
+    environment:
+      - PORT=3003
+      - MONGO_URI=mongodb://projects-mongo:27017/projects_db
+    depends_on:
+      - projects-mongo
+    networks:
+      - microservices-network
+    restart: unless-stopped
+
+  # Projects MongoDB
+  projects-mongo:
+    image: mongo:7
+    volumes:
+      - projects-mongo-data:/data/db
+    networks:
+      - microservices-network
+    restart: unless-stopped
+
+  # Notifications Service
+  notifications-service:
+    build:
+      context: ./notifications-service
+      dockerfile: Dockerfile
+    expose:
+      - "3004"
+    environment:
+      - PORT=3004
+    networks:
+      - microservices-network
+    restart: unless-stopped
+
+networks:
+  microservices-network:
+    driver: bridge
+
+volumes:
+  auth-mongo-data:
+  tasks-mongo-data:
+  projects-mongo-data:
+

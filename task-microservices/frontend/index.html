@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Manager - Microservices</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-icon">⚡</div>
+        <span>TaskFlow</span>
+      </div>
+      
+      <nav class="nav-menu">
+        <button class="nav-item active" data-section="auth">
+          <span class="nav-icon">🔐</span>
+          <span>Autenticación</span>
+        </button>
+        <button class="nav-item" data-section="tasks" id="nav-tasks" disabled>
+          <span class="nav-icon">📋</span>
+          <span>Tareas</span>
+        </button>
+        <button class="nav-item" data-section="projects" id="nav-projects" disabled>
+          <span class="nav-icon">📁</span>
+          <span>Proyectos</span>
+        </button>
+        <button class="nav-item" data-section="notifications" id="nav-notifications" disabled>
+          <span class="nav-icon">🔔</span>
+          <span>Notificaciones</span>
+        </button>
+      </nav>
+
+      <div class="user-info" id="user-info" style="display: none;">
+        <div class="user-avatar">👤</div>
+        <div class="user-details">
+          <span class="user-name" id="user-name">Usuario</span>
+          <span class="user-email" id="user-email">email@example.com</span>
+        </div>
+        <button class="logout-btn" id="logout-btn" title="Cerrar sesión">⏻</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Auth Section -->
+      <section class="section active" id="section-auth">
+        <div class="section-header">
+          <h1>Autenticación</h1>
+          <p class="section-desc">Inicia sesión o regístrate para acceder al sistema</p>
+        </div>
+
+        <div class="auth-container">
+          <div class="auth-tabs">
+            <button class="auth-tab active" data-tab="login">Iniciar Sesión</button>
+            <button class="auth-tab" data-tab="register">Registrarse</button>
+          </div>
+
+          <!-- Login Form -->
+          <form class="auth-form active" id="login-form">
+            <div class="form-group">
+              <label for="login-email">Email</label>
+              <input type="email" id="login-email" placeholder="tu@email.com" required>
+            </div>
+            <div class="form-group">
+              <label for="login-password">Contraseña</label>
+              <input type="password" id="login-password" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Iniciar Sesión</button>
+          </form>
+
+          <!-- Register Form -->
+          <form class="auth-form" id="register-form">
+            <div class="form-group">
+              <label for="register-name">Nombre</label>
+              <input type="text" id="register-name" placeholder="Tu nombre" required>
+            </div>
+            <div class="form-group">
+              <label for="register-email">Email</label>
+              <input type="email" id="register-email" placeholder="tu@email.com" required>
+            </div>
+            <div class="form-group">
+              <label for="register-password">Contraseña</label>
+              <input type="password" id="register-password" placeholder="Mínimo 6 caracteres" required minlength="6">
+            </div>
+            <button type="submit" class="btn btn-primary">Crear Cuenta</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Tasks Section -->
+      <section class="section" id="section-tasks">
+        <div class="section-header">
+          <h1>Mis Tareas</h1>
+          <button class="btn btn-primary" id="new-task-btn">+ Nueva Tarea</button>
+        </div>
+
+        <div class="filters">
+          <button class="filter-btn active" data-status="all">Todas</button>
+          <button class="filter-btn" data-status="pending">Pendientes</button>
+          <button class="filter-btn" data-status="in_progress">En Progreso</button>
+          <button class="filter-btn" data-status="done">Completadas</button>
+        </div>
+
+        <div class="tasks-grid" id="tasks-container">
+          <!-- Tasks will be loaded here -->
+        </div>
+
+        <!-- Task Modal -->
+        <div class="modal" id="task-modal">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h2 id="task-modal-title">Nueva Tarea</h2>
+              <button class="modal-close" id="task-modal-close">&times;</button>
+            </div>
+            <form id="task-form">
+              <input type="hidden" id="task-id">
+              <div class="form-group">
+                <label for="task-title">Título</label>
+                <input type="text" id="task-title" placeholder="Nombre de la tarea" required>
+              </div>
+              <div class="form-group">
+                <label for="task-description">Descripción</label>
+                <textarea id="task-description" placeholder="Describe la tarea..." rows="3"></textarea>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="task-status">Estado</label>
+                  <select id="task-status">
+                    <option value="pending">Pendiente</option>
+                    <option value="in_progress">En Progreso</option>
+                    <option value="done">Completada</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="task-project">Proyecto</label>
+                  <select id="task-project">
+                    <option value="">Sin proyecto</option>
+                  </select>
+                </div>
+              </div>
+              <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" id="task-cancel">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Guardar</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Projects Section -->
+      <section class="section" id="section-projects">
+        <div class="section-header">
+          <h1>Mis Proyectos</h1>
+          <button class="btn btn-primary" id="new-project-btn">+ Nuevo Proyecto</button>
+        </div>
+
+        <div class="projects-grid" id="projects-container">
+          <!-- Projects will be loaded here -->
+        </div>
+
+        <!-- Project Modal -->
+        <div class="modal" id="project-modal">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h2 id="project-modal-title">Nuevo Proyecto</h2>
+              <button class="modal-close" id="project-modal-close">&times;</button>
+            </div>
+            <form id="project-form">
+              <input type="hidden" id="project-id">
+              <div class="form-group">
+                <label for="project-name">Nombre</label>
+                <input type="text" id="project-name" placeholder="Nombre del proyecto" required>
+              </div>
+              <div class="form-group">
+                <label for="project-description">Descripción</label>
+                <textarea id="project-description" placeholder="Describe el proyecto..." rows="3"></textarea>
+              </div>
+              <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" id="project-cancel">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Guardar</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Notifications Section -->
+      <section class="section" id="section-notifications">
+        <div class="section-header">
+          <h1>Notificaciones</h1>
+          <button class="btn btn-primary" id="new-notification-btn">+ Simular Notificación</button>
+        </div>
+
+        <div class="notifications-list" id="notifications-container">
+          <!-- Notifications will be loaded here -->
+        </div>
+
+        <!-- Notification Modal -->
+        <div class="modal" id="notification-modal">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h2>Nueva Notificación</h2>
+              <button class="modal-close" id="notification-modal-close">&times;</button>
+            </div>
+            <form id="notification-form">
+              <div class="form-group">
+                <label for="notification-type">Tipo</label>
+                <select id="notification-type">
+                  <option value="info">Información</option>
+                  <option value="success">Éxito</option>
+                  <option value="warning">Advertencia</option>
+                  <option value="error">Error</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="notification-message">Mensaje</label>
+                <textarea id="notification-message" placeholder="Escribe el mensaje..." rows="3" required></textarea>
+              </div>
+              <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" id="notification-cancel">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Enviar</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
